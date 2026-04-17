@@ -1,53 +1,176 @@
-TBD: Fill in all sections below, Writing "N/A" if a section is not applicable to your project.
+# Overview
 
-Overview
+This project demonstrates an embedded Linux–based edge system using a Raspberry Pi–powered robotic car (PiCar-4WD) as a practical platform to explore automotive-style software architecture concepts such as sensor-actuator interaction, middleware communication, and custom Linux image creation.
 
-TBD: Add your project overview, including goals and motivation. Include at least one block diagram showing all hardware components and interactions.
+The primary goal is to build a reproducible, production-like embedded stack using Yocto, deploy it on Raspberry Pi, and implement a simple distributed communication use case using MQTT. The system will simulate a lightweight “edge ECU” capable of collecting sensor data (ultrasonic, camera, line tracking), processing it locally, and communicating with external systems (e.g., monitoring dashboard or remote controller).
 
-Target Build System
+# Motivation:
 
-TBD: Mention whether you plan to use buildroot or Yocto.
+* Bridge gap between academic Linux concepts and real embedded automotive/IoT systems
+* Hands-on exposure to Yocto-based production image builds
+* Demonstrate middleware communication (MQTT) similar to service-oriented architectures
+* Create a reusable reference project for Raspberry Pi–based edge platforms
 
-Hardware Platform
+# Block Diagram (Logical Architecture)
 
-TBD: Mention hardware platform you plan to use. Include additional detail about how you plan to support with your build platform, including links to relevant documentation, if not in the list of currently [Supported Hardware](https://github.com/cu-ecen-aeld/aesd-assignments/wiki/Supported-Hardware-Platforms).
+```
++---------------------------+        MQTT        +--------------------------+
+|     Remote Client         | <-----------------> |     MQTT Broker          |
+|  (Laptop / Cloud / UI)    |                    | (Mosquitto on Pi/Remote) |
++---------------------------+                    +--------------------------+
+                                                     |
+                                                     |
+                                             +-------------------+
+                                             |   Raspberry Pi    |
+                                             |  (Yocto Linux OS) |
+                                             +-------------------+
+                                              |    |        |
+                         +--------------------+    |        +--------------------+
+                         |                         |                             |
+                +----------------+        +----------------+           +------------------+
+                | Ultrasonic     |        | Camera Module  |           | Line Tracking    |
+                | Sensor         |        | (CSI Interface)|           | Sensors          |
+                +----------------+        +----------------+           +------------------+
+                         |                         |                             |
+                         +--------------------+----+-----------------------------+
+                                              |
+                                      +------------------+
+                                      | Control Logic    |
+                                      | (C++/Python App) |
+                                      +------------------+
+                                              |
+                                      +------------------+
+                                      | Motor Driver     |
+                                      | (PWM Control)    |
+                                      +------------------+
+                                              |
+                                      +------------------+
+                                      | PiCar-4WD Chassis|
+                                      +------------------+
+```
 
-TBD: Mention the number and type of boards you would like to borrow from the department for your project or if you plan to source the hardware yourself.
+# Key interactions:
 
-Open Source Projects Used
+* Sensors → Application → MQTT publish
+* MQTT subscribe → Application → Actuator control
+* Remote client interacts via MQTT topics
 
-TBD: Mention any open source project content you intend to use with the project, beyond the base platform buildroot/yocto packages already used in assignments.
+---
 
-Previously Discussed Content
+# Target Build System
 
-TBD: Mention any content covered in previous assignments, lectures, or book sections you plan to use with the project as a basis. For instance, if you plan to use the aesdsocket or aesdchar componets either partially or completely.
+Yocto Project will be used as the build system.
 
-New Content
+Rationale:
 
-TBD: Mention the new content you plan to cover with your assignment, separating between items we've discussed in class already but not included in previous assignments and items we have not yet discussed in class.
+* Industry-aligned (used in automotive, embedded Linux products)
+* Fine-grained control over root filesystem, kernel, and packages
+* Ability to create reproducible and minimal production-grade images
+* Supports layering (meta-raspberrypi, custom meta layer for project)
 
-Shared Material
+---
 
-TBD: Detail any portion of the project leveraged from other coursework or using [components from previous semesters](https://github.com/cu-ecen-5013/buildroot-assignments-base/wiki) by yourself or others.
+# Hardware Platform
 
-Source Code Organization
+Primary Hardware:
 
-TBD: Modify the content below:
+* Raspberry Pi 4 Model B (primary compute platform)
+* PiCar-4WD kit (SunFounder) including:
 
-Buildroot or Yocto Repository will be hosted at [TBD]
+  * Ultrasonic sensor
+  * Camera module
+  * Line tracking sensors
+  * Motor driver and wheels
 
-ApplicationX code will be hosted in in a repository at [TBD]
+# Supporting details:
 
-We request X additional repositories for application Y and Z.
+* Yocto BSP layer: meta-raspberrypi
+* Documentation: [https://docs.sunfounder.com/projects/picar-4wd/en/latest/](https://docs.sunfounder.com/projects/picar-4wd/en/latest/)
+* Interfaces used:
 
-Group Overview
+  * GPIO (motor + sensors)
+  * I2C (sensor modules if applicable)
+  * CSI (camera)
+  * PWM (motor control)
 
-TBD: Fill in this section for group projects, delete it for individual projects
+# Hardware sourcing:
 
-Team project members:
+* Raspberry Pi and PiCar kit will be self-sourced
+* No dependency on department hardware
 
-TBD: list members. List high level role in the project for each member
+---
 
-Schedule Page
+# Open Source Projects Used
 
-TBD: Include link to shared schedule wiki page below.
+* Yocto Project (core build system)
+* meta-raspberrypi (BSP layer)
+* Mosquitto MQTT broker
+* Eclipse Paho MQTT client (C/C++ or Python)
+* OpenCV (optional, for camera processing use case)
+* SunFounder PiCar-4WD Python libraries (adapted or partially reused)
+
+---
+
+# Previously Discussed Content
+
+The project builds upon the following previously covered concepts:
+
+* Linux process model and system programming
+* Socket programming (mapped conceptually to MQTT communication)
+* Cross-compilation basics
+* Embedded Linux filesystem structure
+* Kernel and driver interaction basics
+
+---
+
+# New Content
+
+Content discussed but not implemented previously:
+
+* Yocto layer creation and customization
+* BSP integration for Raspberry Pi
+* Systemd service integration in embedded Linux
+* Hardware interfacing via GPIO/I2C/PWM in production image
+
+Completely new content:
+
+* MQTT-based publish/subscribe communication model
+* Edge device to cloud communication pattern
+* Integration of robotics platform (PiCar) with embedded Linux
+* Sensor fusion and real-time control loop design
+* Performance considerations for embedded edge systems
+
+---
+
+# Shared Material
+
+* SunFounder PiCar example code will be referenced and adapted (not directly reused as-is)
+* Any reused components will be modified to fit Yocto-based deployment instead of standard Raspberry Pi OS
+* No direct reuse from previous student submissions
+
+---
+
+# Source Code Organization
+
+Yocto Repository will be hosted at:
+[TBD – e.g., [https://github.com/](https://github.com/)<user>/yocto-picar-platform]
+
+Application repository will be hosted at:
+[TBD – e.g., [https://github.com/](https://github.com/)<user>/picar-edge-app]
+
+Additional repositories:
+
+* mqtt-interface-lib (shared communication layer)
+* hardware-abstraction-layer (GPIO, PWM wrappers)
+
+---
+
+# Group Overview
+
+Individual project (this section can be removed if not required)
+
+---
+
+# Schedule Page
+
+[TBD – Link to project schedule / milestones page]

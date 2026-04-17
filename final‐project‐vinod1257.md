@@ -152,11 +152,8 @@ Completely new content:
 
 # Source Code Organization
 
-Yocto Repository will be hosted at:
-[TBD – e.g., [https://github.com/](https://github.com/)<user>/yocto-picar-platform]
-
 Application repository will be hosted at:
-[TBD – e.g., [https://github.com/](https://github.com/)<user>/picar-edge-app]
+https://github.com/cu-ecen-aeld/final-project-vinod1257.git
 
 Additional repositories:
 

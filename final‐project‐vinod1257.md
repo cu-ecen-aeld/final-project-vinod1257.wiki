@@ -170,4 +170,4 @@ Individual project (this section can be removed if not required)
 
 # Schedule Page
 
-[TBD – Link to project schedule / milestones page]
+https://github.com/users/vinod1257/projects/2/views/1
